@@ -1,15 +1,15 @@
 lzc-sdk-version: 0.1
-name: 即时通讯多合一
-package: iamxiaoe.lzcapp.imallinone
+name: ew即时通讯多合一
+package: imabot.lzcapp.imallinone
 version: 0.0.14
 description: 微信，QQ，火狐浏览器多合一，支持调用本地中文输入法和剪贴板无感共享
 license: https://choosealicense.com/licenses/mit/
 homepage:
 author:
 application:
-  subdomain: im
+  subdomain: imabot
   routes:
-    - /=http://imallinone.iamxiaoe.lzcapp.imallinone.lzcapp:6901
+    - /=http://imallinone.imabot.lzcapp.imallinone.lzcapp:6901
   depends_on:
     - imallinone
   multi_instance: true # 是否启用多实例
@@ -22,10 +22,10 @@ application:
 
 locales:
   zh:
-    name: "即时通讯多合一"
+    name: "ew即时通讯多合一"
     description: "微信，QQ，火狐浏览器多合一，支持调用本地中文输入法和剪贴板无感共享"
   en:
-    name: "All-in-one IM"
+    name: "ewAll-in-one IM"
     description: "WeChat, QQ, and Firefox are all-in-one, supporting local Chinese input methods and unless clipboard sharing"
 
 services:
@@ -39,4 +39,4 @@ services:
       - /lzcapp/var/imallinone/firefox:/home/lazycat/.mozilla
       - /lzcapp/var/imallinone/wechat:/home/lazycat/Documents/xwechat_files
       - /lzcapp/var/imallinone/wechat-cache:/home/lazycat/.xwechat
-
+      - /lzcapp/var/imallinone/telegram:/home/lazycat/.local/share/TelegramDesktop

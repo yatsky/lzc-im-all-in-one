@@ -8,7 +8,7 @@ ENV HOME /home/lazycat
 WORKDIR $HOME
 RUN apt-get update && \
     apt-get install -y \
-        firefox-esr wget xdg-utils \
+        telegram-desktop firefox-esr wget xdg-utils \
         shared-mime-info desktop-file-utils \
         libgtk-3-0 libglib2.0-0 libnspr4 libnss3 \
         libx11-6 libx11-xcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 \
@@ -35,9 +35,11 @@ RUN cat /dockerstartup/kasm_default_profile.sh
 COPY --chown=lazycat:kasm-user kasmvnc.yaml /home/lazycat/.vnc/kasmvnc.yaml
 COPY --chown=lazycat:kasm-user desktop/firefox.desktop /home/lazycat/Desktop/
 COPY --chown=lazycat:kasm-user desktop/qq.desktop /home/lazycat/Desktop/
+COPY --chown=lazycat:kasm-user desktop/telegram.desktop /home/lazycat/Desktop/
 COPY --chown=lazycat:kasm-user desktop/wechat.desktop /home/lazycat/Desktop/
 
 COPY --chown=lazycat:kasm-user desktop/qq.desktop /home/lazycat/.config/autostart/
+COPY --chown=lazycat:kasm-user desktop/telegram.desktop /home/lazycat/.config/autostart/
 COPY --chown=lazycat:kasm-user desktop/wechat.desktop /home/lazycat/.config/autostart/
 COPY --chown=lazycat:kasm-user desktop/startup-script.desktop /home/lazycat/.config/autostart/
 COPY --chown=lazycat:kasm-user startup-script.sh /home/lazycat/.config/autostart/
