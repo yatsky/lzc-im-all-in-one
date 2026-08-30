@@ -63,6 +63,18 @@ RUN set -eux; \
     apt-get clean; rm -rf /var/lib/apt/lists/*; \
     dpkg -s linuxqq >/dev/null
 
+# 默认开启输入法（中文输入是这个 app 的主要卖点之一）。
+# KasmVNC 1.18 把网页端 bundle 从 www/dist/main.bundle.js 换成了带 hash 的
+# www/assets/ui-<hash>.js，并且压缩成了 initSetting("enable_ime",!1)，所以这里
+# 按模式查找文件再改，改完断言，避免像旧的 sed 那样悄悄变成空操作。
+# 只改 initSetting，不碰 forceSetting("enable_ime",!1,!1)（那是"关闭输入法"的动作）。
+RUN set -eux; \
+    f="$(grep -rl 'initSetting("enable_ime",!1)' /usr/share/kasmvnc/www/ | head -n1)"; \
+    test -n "${f}"; \
+    echo "patching IME default in ${f}"; \
+    sed -i 's/initSetting("enable_ime",!1)/initSetting("enable_ime",!0)/g' "${f}"; \
+    grep -q 'initSetting("enable_ime",!0)' "${f}"
+
 RUN sed -i 's/kasm_user/lazycat/g' /dockerstartup/vnc_startup.sh
 RUN sed -i '5i sudo chown -R lazycat:kasm-user /home/lazycat/' /dockerstartup/kasm_default_profile.sh
 RUN cat /dockerstartup/kasm_default_profile.sh

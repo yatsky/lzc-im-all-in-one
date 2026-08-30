@@ -72,9 +72,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Report installed client versions
+      - name: Verify image contents
         run: |
-          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-          docker run --rm --entrypoint dpkg-query \
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest \
-            -W -f '${Package} ${Version}\n' linuxqq wechat telegram-desktop
+          IMG=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          docker pull "$IMG"
+          echo "--- installed clients ---"
+          docker run --rm --entrypoint sh "$IMG" -c \
+            'dpkg -l linuxqq wechat telegram-desktop firefox-esr | awk "/^ii/{print \$2, \$3}"'
+          echo "--- all four clients present ---"
+          docker run --rm --entrypoint sh "$IMG" -c \
+            'for p in linuxqq wechat telegram-desktop firefox-esr; do dpkg -s "$p" >/dev/null || { echo "MISSING: $p"; exit 1; }; done; echo ok'
+          echo "--- IME defaults to on ---"
+          docker run --rm --entrypoint sh "$IMG" -c \
+            'grep -rq "initSetting(\"enable_ime\",!0)" /usr/share/kasmvnc/www/ && echo ok'
+          echo "--- desktop entries and autostart ---"
+          docker run --rm --entrypoint sh "$IMG" -c \
+            'ls /home/lazycat/Desktop/ /home/lazycat/.config/autostart/'
