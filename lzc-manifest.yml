@@ -1,7 +1,7 @@
 lzc-sdk-version: 0.1
 name: ew即时通讯多合一
 package: imabot.lzcapp.imallinone
-version: 0.0.15
+version: 0.0.16
 description: 微信，QQ，火狐浏览器多合一，支持调用本地中文输入法和剪贴板无感共享
 license: https://choosealicense.com/licenses/mit/
 homepage:
@@ -30,8 +30,9 @@ locales:
 services:
   imallinone:
     # 由本仓库的 GitHub Actions 构建并发布，见 .github/workflows/build-image.yml。
-    # 固定到日期 tag 而不是 latest，保证重装 lpk 时装到的是同一个镜像。
-    image: ghcr.io/yatsky/lzc-im-all-in-one:20260830
+    # 固定到 commit sha tag（不是 latest 或日期 tag），保证重装 lpk 时装到的
+    # 一定是同一个镜像。CI 同时会推 latest / YYYYMMDD / sha-<commit> 三个 tag。
+    image: ghcr.io/yatsky/lzc-im-all-in-one:sha-9d1edc5
     environment:
       - TZ=Australia/Melbourne
       - LANG=zh_CN.UTF-8
