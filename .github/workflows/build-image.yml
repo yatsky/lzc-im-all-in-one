@@ -85,6 +85,15 @@ jobs:
           echo "--- IME defaults to on ---"
           docker run --rm --entrypoint sh "$IMG" -c \
             'grep -rq "initSetting(\"enable_ime\",!0)" /usr/share/kasmvnc/www/ && echo ok'
+          echo "--- kasmvnc accepts its config ---"
+          docker run --rm --entrypoint sh "$IMG" -c '
+            timeout 40 /dockerstartup/kasm_default_profile.sh \
+              /dockerstartup/vnc_startup.sh /dockerstartup/kasm_startup.sh --wait \
+              > /tmp/out.log 2>&1 || true
+            if grep -qiE "config errors" /tmp/out.log; then
+              echo "kasmvnc rejected its config:"; grep -iA3 "config errors" /tmp/out.log; exit 1
+            fi
+            echo ok'
           echo "--- desktop entries and autostart ---"
           docker run --rm --entrypoint sh "$IMG" -c \
             'ls /home/lazycat/Desktop/ /home/lazycat/.config/autostart/'

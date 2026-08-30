@@ -27,7 +27,8 @@ encoding:
 
   # 开启帧缓冲对比：只发送变化的区域。这是无损的（内容相同才跳过），
   # 但能大幅降低带宽，手机端尤其明显。
-  compare_framebuffer: on
+  # 注意：合法值只有 off / always / auto，写 on 会让 KasmVNC 直接拒绝启动。
+  compare_framebuffer: auto
   zrle_zlib_level: 0  # 关闭压缩以避免损失
   hextile_improved_compression: false  # 禁用增强压缩以避免画质损失
 
