@@ -1,5 +1,5 @@
 # Pull base image.
-FROM registry.lazycat.cloud/kasm-debian-bookworm:0.0.1
+FROM kasmweb/core-debian-bookworm:1.18.0-rolling-daily
 USER root
 
 RUN usermod -l lazycat kasm-user

@@ -30,9 +30,10 @@ locales:
 
 services:
   imallinone:
-    image: registry.lazycat.cloud/lzc-im-all-in-one:0.3.25
+    # image: registry.lazycat.cloud/lzc-im-all-in-one:0.3.25
+    image: public.ecr.aws/k5n6a0g5/imabot/allinone
     environment:
-      - TZ=Asia/Shanghai
+      - TZ=Australia/Melbourne
       - LANG=zh_CN.UTF-8
     binds:
       - /lzcapp/var/imallinone/QQ:/home/lazycat/.config/QQ

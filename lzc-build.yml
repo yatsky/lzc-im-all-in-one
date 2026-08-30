@@ -52,5 +52,5 @@ devshell:
   # - 如果构建命令简单，也可以直接写 sh 的命令
   # setupscript: export GOPROXY=https://goproxy.cn
   # setupscript: ./setupscript.sh
-  setupscript: |
-    export npm_config_registry=https://registry.npmmirror.com
+  # setupscript: |
+  #   export npm_config_registry=https://registry.npmmirror.com
