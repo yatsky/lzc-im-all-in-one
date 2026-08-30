@@ -38,16 +38,21 @@ RUN set -eux; \
     rm -f /tmp/wechat.deb; \
     apt-get clean; rm -rf /var/lib/apt/lists/*
 
-# QQ: Tencent moved the Linux packages to hashed paths and rotates them, so the
-# URL is resolved from their download API at build time. Override QQ_DEB_URL to
-# pin a specific build. Fails the build if QQ cannot be installed -- the previous
-# `wget ... || apt-get -f install` chain silently produced images without QQ.
+# QQ: Tencent's im.qq.com "rainbow/linuxQQDownload" endpoint is stale (it still
+# advertises 3.2.18 URLs under dldir1*.qq.com that 404 everywhere), and they only
+# ever host the current release. The live source of truth is pcConfig.json, which
+# is what Flathub's com.qq.QQ tracks. One quirk: it advertises a /QQNTV2/ path
+# that returns 403 -- the same file under /QQNT/ serves fine, so rewrite it.
+# Override QQ_DEB_URL to pin a specific build. Fails the build if QQ cannot be
+# installed: the previous `wget ... || apt-get -f install` chain swallowed the
+# 404 and silently produced images with no QQ at all.
 ARG QQ_DEB_URL=""
 RUN set -eux; \
     url="${QQ_DEB_URL}"; \
     if [ -z "${url}" ]; then \
-        url="$(wget -qO- https://im.qq.com/rainbow/linuxQQDownload \
-               | grep -oE '"deb":"[^"]*_amd64[^"]*\.deb"' | head -n1 | cut -d'"' -f4)"; \
+        url="$(wget -qO- https://cdn-go.cn/qq-web/im.qq.com_new/latest/rainbow/pcConfig.json \
+               | grep -oE '"deb":"[^"]*_amd64_01\.deb"' | head -n1 | cut -d'"' -f4 \
+               | sed 's#/QQNTV2/#/QQNT/#')"; \
     fi; \
     echo "resolved QQ deb url: ${url}"; \
     test -n "${url}"; \
