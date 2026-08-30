@@ -29,8 +29,9 @@ locales:
 
 services:
   imallinone:
-    # image: registry.lazycat.cloud/lzc-im-all-in-one:0.3.25
-    image: public.ecr.aws/k5n6a0g5/imabot/allinone
+    # 由本仓库的 GitHub Actions 构建并发布，见 .github/workflows/build-image.yml。
+    # 固定到日期 tag 而不是 latest，保证重装 lpk 时装到的是同一个镜像。
+    image: ghcr.io/yatsky/lzc-im-all-in-one:20260830
     environment:
       - TZ=Australia/Melbourne
       - LANG=zh_CN.UTF-8
