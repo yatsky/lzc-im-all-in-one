@@ -1,0 +1,80 @@
+name: Build and publish image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - kasmvnc.yaml
+      - startup-script.sh
+      - mount-mappied
+      - wechat_gdb.py
+      - desktop/**
+      - .github/workflows/build-image.yml
+  workflow_dispatch:
+    inputs:
+      qq_deb_url:
+        description: "Override the QQ .deb URL (leave empty to auto-resolve)"
+        required: false
+        default: ""
+  schedule:
+    # 微信/QQ 的 deb 是滚动更新的，每周重建一次，避免客户端版本过旧被强制升级。
+    - cron: "0 18 * * 0"
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Free up runner disk space
+        # 镜像约 5GB，默认 runner 的空闲空间不够稳。
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-,format=short
+            type=raw,value={{date 'YYYYMMDD'}}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            QQ_DEB_URL=${{ inputs.qq_deb_url }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Report installed client versions
+        run: |
+          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          docker run --rm --entrypoint dpkg-query \
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest \
+            -W -f '${Package} ${Version}\n' linuxqq wechat telegram-desktop

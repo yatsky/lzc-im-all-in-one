@@ -6,6 +6,7 @@ RUN usermod -l lazycat kasm-user
 RUN echo 'lazycat ALL=(ALL) NOPASSWD: ALL' >> /etc/sudoers
 ENV HOME /home/lazycat
 WORKDIR $HOME
+
 RUN apt-get update && \
     apt-get install -y \
         telegram-desktop firefox-esr wget xdg-utils \
@@ -18,16 +19,44 @@ RUN apt-get update && \
         libxcb1 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render0 \
         libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-sync1 libxcb-util1 \
         libxcb-xfixes0 libxcb-xinerama0 libxcb-glx0 libatomic1 gdb && \
-    apt-get clean && rm -rf /var/lib/apt/lists/* && \
-    wget https://dldir1v6.qq.com/weixin/Universal/Linux/WeChatLinux_x86_64.deb -O wechat.deb && \
-    dpkg -i wechat.deb || apt-get -f install -y && \
-    wget https://dldir1v6.qq.com/qqfile/qq/QQNT/Linux/QQ_3.2.19_250904_amd64_01.deb -O qq.deb && \
-    dpkg -i qq.deb || apt-get -f install -y && \
-    rm *.deb && \
-    wget -O "/usr/share/keyrings/xpra.asc" https://xpra.org/xpra.asc && \
-    wget -O "/etc/apt/sources.list.d/xpra.sources" https://raw.githubusercontent.com/Xpra-org/xpra/master/packaging/repos/bookworm/xpra.sources && \
-    apt-get update && apt-get install -y xpra && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# xpra (separate layer: its repo has been flaky in the past)
+RUN set -eux; \
+    wget -O /usr/share/keyrings/xpra.asc https://xpra.org/xpra.asc; \
+    wget -O /etc/apt/sources.list.d/xpra.sources \
+        https://raw.githubusercontent.com/Xpra-org/xpra/master/packaging/repos/bookworm/xpra.sources; \
+    apt-get update; \
+    apt-get install -y xpra; \
+    apt-get clean; rm -rf /var/lib/apt/lists/*
+
+# WeChat: rolling URL, always resolves to the current release.
+RUN set -eux; \
+    wget -O /tmp/wechat.deb https://dldir1v6.qq.com/weixin/Universal/Linux/WeChatLinux_x86_64.deb; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends /tmp/wechat.deb; \
+    rm -f /tmp/wechat.deb; \
+    apt-get clean; rm -rf /var/lib/apt/lists/*
+
+# QQ: Tencent moved the Linux packages to hashed paths and rotates them, so the
+# URL is resolved from their download API at build time. Override QQ_DEB_URL to
+# pin a specific build. Fails the build if QQ cannot be installed -- the previous
+# `wget ... || apt-get -f install` chain silently produced images without QQ.
+ARG QQ_DEB_URL=""
+RUN set -eux; \
+    url="${QQ_DEB_URL}"; \
+    if [ -z "${url}" ]; then \
+        url="$(wget -qO- https://im.qq.com/rainbow/linuxQQDownload \
+               | grep -oE '"deb":"[^"]*_amd64[^"]*\.deb"' | head -n1 | cut -d'"' -f4)"; \
+    fi; \
+    echo "resolved QQ deb url: ${url}"; \
+    test -n "${url}"; \
+    wget -O /tmp/qq.deb "${url}"; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends /tmp/qq.deb; \
+    rm -f /tmp/qq.deb; \
+    apt-get clean; rm -rf /var/lib/apt/lists/*; \
+    dpkg -s linuxqq >/dev/null
 
 RUN sed -i 's/kasm_user/lazycat/g' /dockerstartup/vnc_startup.sh
 RUN sed -i '5i sudo chown -R lazycat:kasm-user /home/lazycat/' /dockerstartup/kasm_default_profile.sh
@@ -43,8 +72,8 @@ COPY --chown=lazycat:kasm-user desktop/telegram.desktop /home/lazycat/.config/au
 COPY --chown=lazycat:kasm-user desktop/wechat.desktop /home/lazycat/.config/autostart/
 COPY --chown=lazycat:kasm-user desktop/startup-script.desktop /home/lazycat/.config/autostart/
 COPY --chown=lazycat:kasm-user startup-script.sh /home/lazycat/.config/autostart/
-COPY --chown=lazycat:kams-user mount-mappied /home/lazycat/
-COPY --chown=lazycat:kams-user wechat_gdb.py /home/lazycat/Desktop/wechat_gdb.py
+COPY --chown=lazycat:kasm-user mount-mappied /home/lazycat/
+COPY --chown=lazycat:kasm-user wechat_gdb.py /home/lazycat/Desktop/wechat_gdb.py
 
 RUN chmod +x /home/lazycat/Desktop/*.desktop
 RUN chmod +x /home/lazycat/.config/autostart/*.desktop

@@ -7,9 +7,11 @@ network:
     public_ip: 127.0.0.1
 
 runtime_configuration:
-  allow_override_standard_vnc_server_settings: false
-  allow_client_to_override_kasm_server_settings: false
-  allow_override_list: []  # 禁止客户端覆盖任何选项
+  # 桌面端保持服务端的最高画质默认值；手机/APK 端带宽有限，
+  # 允许客户端自行调低画质与帧率（KasmVNC 网页端的画质滑块）。
+  allow_override_standard_vnc_server_settings: true
+  allow_client_to_override_kasm_server_settings: true
+  # 不设置 allow_override_list，即不限制可覆盖的选项。
 
 encoding:
   max_frame_rate: 60  # 最高帧率
@@ -23,7 +25,9 @@ encoding:
       height: 1080
     scaling_algorithm: progressive_bilinear  # 不缩放图像
 
-  compare_framebuffer: off  # 关闭帧缓冲对比，强制发送全部数据以保证无损
+  # 开启帧缓冲对比：只发送变化的区域。这是无损的（内容相同才跳过），
+  # 但能大幅降低带宽，手机端尤其明显。
+  compare_framebuffer: on
   zrle_zlib_level: 0  # 关闭压缩以避免损失
   hextile_improved_compression: false  # 禁用增强压缩以避免画质损失
 
